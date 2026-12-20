@@ -1,0 +1,29 @@
+# ROS 2 / colcon build artifacts
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Rust
+target/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Ignore unrelated packages in ~/ros2_ws/src
+src/*
+!src/drone_description/
+!src/drone_controller_py/
+!src/drone_controller_cpp/
+!src/drone_controller_rust/
+
+# Ignore colcon artifacts inside src/
+src/drone_description/**/__pycache__/

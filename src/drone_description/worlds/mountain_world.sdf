@@ -1,0 +1,1111 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="mountain_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+
+    <!-- Realistic Wind & Gust Disturbances -->
+    <plugin filename="gz-sim-wind-effects-system" name="gz::sim::systems::WindEffects">
+      <force_approximation_scaling_factor>0.05</force_approximation_scaling_factor>
+      <horizontal>
+        <magnitude>
+          <time_for_rise>5.0</time_for_rise>
+          <sin><amplitude_percent>0.4</amplitude_percent><period>12.0</period></sin>
+          <noise type="gaussian"><mean>0.0</mean><stddev>0.3</stddev></noise>
+        </magnitude>
+        <direction>
+          <time_for_rise>10.0</time_for_rise>
+          <sin><amplitude>0.5</amplitude><period>20.0</period></sin>
+        </direction>
+      </horizontal>
+      <vertical>
+        <noise type="gaussian"><mean>0.0</mean><stddev>0.15</stddev></noise>
+      </vertical>
+    </plugin>
+
+    <wind>
+      <linear_velocity>2.5 1.2 0.0</linear_velocity>
+    </wind>
+
+    <gravity>0 0 -9.80665</gravity>
+    <magnetic_field>5.5645e-6 2.28758e-5 -4.23884e-5</magnetic_field>
+    <atmosphere type="adiabatic"/>
+
+    <scene>
+      <ambient>0.62 0.66 0.70 1.0</ambient>
+      <background>0.52 0.76 0.96 1.0</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 150 0 0 0</pose>
+      <diffuse>0.95 0.93 0.88 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.45 0.35 -0.82</direction>
+    </light>
+
+    <!-- 3D Procedural Mountain & Valley Heightmap Terrain -->
+    <model name="alpine_mountain_terrain">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <heightmap>
+              <uri>/home/krishna/ros2_ws/src/drone_description/worlds/mountain_heightmap.png</uri>
+              <size>400.0 400.0 55.0</size>
+              <pos>0 0 0</pos>
+            </heightmap>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <heightmap>
+              <use_terrain_paging>false</use_terrain_paging>
+              <texture>
+                <diffuse>/home/krishna/ros2_ws/src/drone_description/worlds/mountain_texture.png</diffuse>
+                <normal>/home/krishna/ros2_ws/src/drone_description/worlds/flat_normal.png</normal>
+                <size>400.0</size>
+              </texture>
+              <uri>/home/krishna/ros2_ws/src/drone_description/worlds/mountain_heightmap.png</uri>
+              <size>400.0 400.0 55.0</size>
+              <pos>0 0 0</pos>
+            </heightmap>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Helipad Clearing Marker at (0,0) -->
+    <model name="launch_pad">
+      <static>true</static>
+      <pose>0 0 0.02 0 0 0</pose>
+      <link name="link">
+        <visual name="pad">
+          <geometry><cylinder><radius>1.8</radius><length>0.03</length></cylinder></geometry>
+          <material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.28 0.30 0.32 1</diffuse></material>
+        </visual>
+        <visual name="ring">
+          <pose>0 0 0.016 0 0 0</pose>
+          <geometry><cylinder><radius>1.4</radius><length>0.005</length></cylinder></geometry>
+          <material><ambient>0.85 0.65 0.1 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    
+    <model name="pine_0">
+      <static>true</static>
+      <pose>-10.98 -13.18 0.00 0 0 0.70</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.20 0 0 0</pose>
+          <geometry><cylinder><radius>0.22</radius><length>2.40</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.50 0 0 0</pose>
+          <geometry><cone><radius>1.85</radius><length>2.80</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.71 0 0 0</pose>
+          <geometry><cone><radius>1.40</radius><length>2.40</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.81 0 0 0</pose>
+          <geometry><cone><radius>0.90</radius><length>2.00</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_2">
+      <static>true</static>
+      <pose>19.44 -15.64 0.00 0 0 0.09</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.30 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>2.60</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.79 0 0 0</pose>
+          <geometry><cone><radius>2.00</radius><length>3.03</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 5.09 0 0 0</pose>
+          <geometry><cone><radius>1.51</radius><length>2.60</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 6.28 0 0 0</pose>
+          <geometry><cone><radius>0.97</radius><length>2.16</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_3">
+      <static>true</static>
+      <pose>15.21 76.17 26.29 0 0 0.62</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.04 0 0 0</pose>
+          <geometry><cylinder><radius>0.19</radius><length>2.08</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.03 0 0 0</pose>
+          <geometry><cone><radius>1.60</radius><length>2.42</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.06 0 0 0</pose>
+          <geometry><cone><radius>1.21</radius><length>2.08</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.01 0 0 0</pose>
+          <geometry><cone><radius>0.78</radius><length>1.73</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_4">
+      <static>true</static>
+      <pose>-48.64 -66.84 20.94 0 0 1.85</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.17 0 0 0</pose>
+          <geometry><cylinder><radius>0.21</radius><length>2.33</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.40 0 0 0</pose>
+          <geometry><cone><radius>1.80</radius><length>2.72</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.56 0 0 0</pose>
+          <geometry><cone><radius>1.36</radius><length>2.33</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.63 0 0 0</pose>
+          <geometry><cone><radius>0.87</radius><length>1.94</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_5">
+      <static>true</static>
+      <pose>5.41 -13.80 0.00 0 0 2.19</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.55 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>3.10</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.53 0 0 0</pose>
+          <geometry><cone><radius>2.39</radius><length>3.62</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.08 0 0 0</pose>
+          <geometry><cone><radius>1.81</radius><length>3.10</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.50 0 0 0</pose>
+          <geometry><cone><radius>1.16</radius><length>2.59</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_6">
+      <static>true</static>
+      <pose>-18.04 28.33 1.45 0 0 1.06</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.65 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>3.30</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.82 0 0 0</pose>
+          <geometry><cone><radius>2.55</radius><length>3.85</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.47 0 0 0</pose>
+          <geometry><cone><radius>1.93</radius><length>3.30</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.98 0 0 0</pose>
+          <geometry><cone><radius>1.24</radius><length>2.75</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_7">
+      <static>true</static>
+      <pose>21.86 14.41 0.00 0 0 1.90</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>3.16</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.61 0 0 0</pose>
+          <geometry><cone><radius>2.43</radius><length>3.69</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.19 0 0 0</pose>
+          <geometry><cone><radius>1.84</radius><length>3.16</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.63 0 0 0</pose>
+          <geometry><cone><radius>1.18</radius><length>2.63</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_8">
+      <static>true</static>
+      <pose>37.22 -99.19 21.31 0 0 3.06</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.37 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>2.75</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.01 0 0 0</pose>
+          <geometry><cone><radius>2.12</radius><length>3.21</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 5.38 0 0 0</pose>
+          <geometry><cone><radius>1.60</radius><length>2.75</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 6.64 0 0 0</pose>
+          <geometry><cone><radius>1.03</radius><length>2.29</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_9">
+      <static>true</static>
+      <pose>-60.38 57.76 5.96 0 0 1.94</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.57 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>3.13</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.57 0 0 0</pose>
+          <geometry><cone><radius>2.42</radius><length>3.66</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.14 0 0 0</pose>
+          <geometry><cone><radius>1.83</radius><length>3.13</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.58 0 0 0</pose>
+          <geometry><cone><radius>1.18</radius><length>2.61</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_10">
+      <static>true</static>
+      <pose>56.01 -66.24 24.60 0 0 0.14</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.49 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>2.97</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.33 0 0 0</pose>
+          <geometry><cone><radius>2.29</radius><length>3.47</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 5.82 0 0 0</pose>
+          <geometry><cone><radius>1.73</radius><length>2.97</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.18 0 0 0</pose>
+          <geometry><cone><radius>1.11</radius><length>2.48</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_11">
+      <static>true</static>
+      <pose>6.99 49.98 11.18 0 0 0.73</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.07 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>2.15</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.13 0 0 0</pose>
+          <geometry><cone><radius>1.65</radius><length>2.50</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.20 0 0 0</pose>
+          <geometry><cone><radius>1.25</radius><length>2.15</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.18 0 0 0</pose>
+          <geometry><cone><radius>0.80</radius><length>1.79</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_12">
+      <static>true</static>
+      <pose>39.48 29.06 9.37 0 0 1.15</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.44 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>2.88</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.20 0 0 0</pose>
+          <geometry><cone><radius>2.22</radius><length>3.36</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 5.64 0 0 0</pose>
+          <geometry><cone><radius>1.68</radius><length>2.88</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 6.96 0 0 0</pose>
+          <geometry><cone><radius>1.08</radius><length>2.40</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_13">
+      <static>true</static>
+      <pose>-27.69 29.42 2.82 0 0 2.94</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.20 0 0 0</pose>
+          <geometry><cylinder><radius>0.22</radius><length>2.39</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.49 0 0 0</pose>
+          <geometry><cone><radius>1.84</radius><length>2.79</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.69 0 0 0</pose>
+          <geometry><cone><radius>1.40</radius><length>2.39</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.78 0 0 0</pose>
+          <geometry><cone><radius>0.90</radius><length>1.99</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_14">
+      <static>true</static>
+      <pose>-54.24 -72.75 17.69 0 0 2.29</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.13 0 0 0</pose>
+          <geometry><cylinder><radius>0.21</radius><length>2.27</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.30 0 0 0</pose>
+          <geometry><cone><radius>1.75</radius><length>2.64</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.44 0 0 0</pose>
+          <geometry><cone><radius>1.32</radius><length>2.27</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.48 0 0 0</pose>
+          <geometry><cone><radius>0.85</radius><length>1.89</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_15">
+      <static>true</static>
+      <pose>32.00 52.89 18.16 0 0 2.01</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.67 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>3.35</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.88 0 0 0</pose>
+          <geometry><cone><radius>2.58</radius><length>3.90</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.55 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.35</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 8.09 0 0 0</pose>
+          <geometry><cone><radius>1.25</radius><length>2.79</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_16">
+      <static>true</static>
+      <pose>-93.91 -35.12 0.99 0 0 2.44</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>3.15</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.60 0 0 0</pose>
+          <geometry><cone><radius>2.43</radius><length>3.68</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.17 0 0 0</pose>
+          <geometry><cone><radius>1.84</radius><length>3.15</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.62 0 0 0</pose>
+          <geometry><cone><radius>1.18</radius><length>2.63</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_17">
+      <static>true</static>
+      <pose>2.37 17.89 0.00 0 0 0.84</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.23 0 0 0</pose>
+          <geometry><cylinder><radius>0.23</radius><length>2.46</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.58 0 0 0</pose>
+          <geometry><cone><radius>1.89</radius><length>2.87</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.81 0 0 0</pose>
+          <geometry><cone><radius>1.43</radius><length>2.46</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.94 0 0 0</pose>
+          <geometry><cone><radius>0.92</radius><length>2.05</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_19">
+      <static>true</static>
+      <pose>38.26 -37.61 12.77 0 0 1.24</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.45 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>2.91</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.24 0 0 0</pose>
+          <geometry><cone><radius>2.24</radius><length>3.39</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 5.69 0 0 0</pose>
+          <geometry><cone><radius>1.69</radius><length>2.91</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.02 0 0 0</pose>
+          <geometry><cone><radius>1.09</radius><length>2.42</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_20">
+      <static>true</static>
+      <pose>61.71 -36.73 26.04 0 0 0.77</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.19 0 0 0</pose>
+          <geometry><cylinder><radius>0.22</radius><length>2.39</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.48 0 0 0</pose>
+          <geometry><cone><radius>1.84</radius><length>2.79</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.68 0 0 0</pose>
+          <geometry><cone><radius>1.39</radius><length>2.39</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.77 0 0 0</pose>
+          <geometry><cone><radius>0.90</radius><length>1.99</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_21">
+      <static>true</static>
+      <pose>-43.65 -17.72 3.45 0 0 2.82</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.41 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>2.81</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.10 0 0 0</pose>
+          <geometry><cone><radius>2.17</radius><length>3.28</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 5.51 0 0 0</pose>
+          <geometry><cone><radius>1.64</radius><length>2.81</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 6.79 0 0 0</pose>
+          <geometry><cone><radius>1.05</radius><length>2.34</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_22">
+      <static>true</static>
+      <pose>-33.59 24.60 2.15 0 0 1.60</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.68 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>3.36</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.90 0 0 0</pose>
+          <geometry><cone><radius>2.59</radius><length>3.92</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.57 0 0 0</pose>
+          <geometry><cone><radius>1.96</radius><length>3.36</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 8.11 0 0 0</pose>
+          <geometry><cone><radius>1.26</radius><length>2.80</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_23">
+      <static>true</static>
+      <pose>16.77 10.78 0.00 0 0 1.97</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.09 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>2.18</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.19 0 0 0</pose>
+          <geometry><cone><radius>1.68</radius><length>2.55</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.28 0 0 0</pose>
+          <geometry><cone><radius>1.27</radius><length>2.18</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.28 0 0 0</pose>
+          <geometry><cone><radius>0.82</radius><length>1.82</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_24">
+      <static>true</static>
+      <pose>17.56 -64.86 17.44 0 0 1.20</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.19</radius><length>2.12</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.10 0 0 0</pose>
+          <geometry><cone><radius>1.64</radius><length>2.48</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.16 0 0 0</pose>
+          <geometry><cone><radius>1.24</radius><length>2.12</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.13 0 0 0</pose>
+          <geometry><cone><radius>0.80</radius><length>1.77</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_25">
+      <static>true</static>
+      <pose>80.64 -1.97 23.74 0 0 2.70</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.66 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>3.32</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.84 0 0 0</pose>
+          <geometry><cone><radius>2.56</radius><length>3.88</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.51 0 0 0</pose>
+          <geometry><cone><radius>1.94</radius><length>3.32</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 8.03 0 0 0</pose>
+          <geometry><cone><radius>1.25</radius><length>2.77</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_26">
+      <static>true</static>
+      <pose>104.54 7.55 28.47 0 0 1.69</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.47 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>2.94</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.29 0 0 0</pose>
+          <geometry><cone><radius>2.27</radius><length>3.43</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 5.76 0 0 0</pose>
+          <geometry><cone><radius>1.71</radius><length>2.94</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.10 0 0 0</pose>
+          <geometry><cone><radius>1.10</radius><length>2.45</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_27">
+      <static>true</static>
+      <pose>-10.00 94.23 24.56 0 0 1.37</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.09 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>2.19</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 3.19 0 0 0</pose>
+          <geometry><cone><radius>1.69</radius><length>2.55</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 4.28 0 0 0</pose>
+          <geometry><cone><radius>1.28</radius><length>2.19</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 5.29 0 0 0</pose>
+          <geometry><cone><radius>0.82</radius><length>1.82</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_28">
+      <static>true</static>
+      <pose>-128.55 38.47 17.30 0 0 0.83</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.60 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>3.20</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.66 0 0 0</pose>
+          <geometry><cone><radius>2.46</radius><length>3.73</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.26 0 0 0</pose>
+          <geometry><cone><radius>1.86</radius><length>3.20</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.72 0 0 0</pose>
+          <geometry><cone><radius>1.20</radius><length>2.66</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pine_29">
+      <static>true</static>
+      <pose>-36.51 -0.13 0.85 0 0 2.73</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 1.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>3.24</length></cylinder></geometry>
+          <material><ambient>0.26 0.16 0.09 1</ambient><diffuse>0.34 0.21 0.12 1</diffuse></material>
+        </visual>
+        <visual name="t1">
+          <pose>0 0 4.73 0 0 0</pose>
+          <geometry><cone><radius>2.50</radius><length>3.79</length></cone></geometry>
+          <material><ambient>0.08 0.24 0.10 1</ambient><diffuse>0.11 0.32 0.14 1</diffuse></material>
+        </visual>
+        <visual name="t2">
+          <pose>0 0 6.35 0 0 0</pose>
+          <geometry><cone><radius>1.89</radius><length>3.24</length></cone></geometry>
+          <material><ambient>0.10 0.28 0.12 1</ambient><diffuse>0.14 0.36 0.16 1</diffuse></material>
+        </visual>
+        <visual name="t3">
+          <pose>0 0 7.84 0 0 0</pose>
+          <geometry><cone><radius>1.22</radius><length>2.70</length></cone></geometry>
+          <material><ambient>0.12 0.32 0.14 1</ambient><diffuse>0.16 0.40 0.18 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_1">
+      <static>true</static>
+      <pose>-24.71 -20.17 0.17 0 0 1.69</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 3.30 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>6.60</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 8.18 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.11 1.98 3.03</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.99 0.66 7.39 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.45 1.45 1.98</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_2">
+      <static>true</static>
+      <pose>12.73 -70.01 21.40 0 0 1.02</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 2.25 0 0 0</pose>
+          <geometry><cylinder><radius>0.16</radius><length>4.50</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 5.58 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.44 1.35 2.07</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.68 0.45 5.04 0 0 0</pose>
+          <geometry><ellipsoid><radii>0.99 0.99 1.35</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_5">
+      <static>true</static>
+      <pose>-7.79 20.60 0.00 0 0 2.97</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 3.46 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>6.91</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 8.57 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.21 2.07 3.18</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>1.04 0.69 7.74 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.52 1.52 2.07</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_6">
+      <static>true</static>
+      <pose>57.14 34.11 19.49 0 0 2.39</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 2.35 0 0 0</pose>
+          <geometry><cylinder><radius>0.17</radius><length>4.69</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 5.82 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.50 1.41 2.16</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.70 0.47 5.25 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.03 1.03 1.41</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_7">
+      <static>true</static>
+      <pose>2.92 -29.21 0.00 0 0 1.73</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 2.90 0 0 0</pose>
+          <geometry><cylinder><radius>0.21</radius><length>5.81</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 7.20 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.86 1.74 2.67</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.87 0.58 6.50 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.28 1.28 1.74</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_8">
+      <static>true</static>
+      <pose>-10.08 106.26 23.57 0 0 0.67</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 2.83 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>5.66</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 7.02 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.81 1.70 2.61</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.85 0.57 6.34 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.25 1.25 1.70</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_9">
+      <static>true</static>
+      <pose>-89.13 -22.46 3.86 0 0 0.98</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 2.53 0 0 0</pose>
+          <geometry><cylinder><radius>0.18</radius><length>5.05</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 6.27 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.62 1.52 2.32</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.76 0.51 5.66 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.11 1.11 1.52</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_11">
+      <static>true</static>
+      <pose>-64.61 26.48 2.01 0 0 0.71</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 2.42 0 0 0</pose>
+          <geometry><cylinder><radius>0.17</radius><length>4.83</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 5.99 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.55 1.45 2.22</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.72 0.48 5.41 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.06 1.06 1.45</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_12">
+      <static>true</static>
+      <pose>-40.57 65.66 19.45 0 0 0.69</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 2.57 0 0 0</pose>
+          <geometry><cylinder><radius>0.18</radius><length>5.13</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 6.36 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.64 1.54 2.36</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.77 0.51 5.75 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.13 1.13 1.54</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_15">
+      <static>true</static>
+      <pose>14.85 -18.04 0.00 0 0 2.10</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 2.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.19</radius><length>5.15</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 6.39 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.65 1.55 2.37</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.77 0.52 5.77 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.13 1.13 1.55</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_16">
+      <static>true</static>
+      <pose>6.63 29.01 0.46 0 0 1.79</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 3.54 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>7.07</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 8.77 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.26 2.12 3.25</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>1.06 0.71 7.92 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.56 1.56 2.12</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_17">
+      <static>true</static>
+      <pose>-96.17 16.68 6.61 0 0 0.60</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 3.36 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>6.72</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 8.33 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.15 2.02 3.09</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>1.01 0.67 7.53 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.48 1.48 2.02</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="eucalyptus_18">
+      <static>true</static>
+      <pose>49.89 34.80 16.40 0 0 1.47</pose>
+      <link name="link">
+        <visual name="trunk">
+          <pose>0 0 2.83 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>5.66</length></cylinder></geometry>
+          <material><ambient>0.58 0.55 0.48 1</ambient><diffuse>0.68 0.65 0.57 1</diffuse></material>
+        </visual>
+        <visual name="c1">
+          <pose>0 0 7.02 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.81 1.70 2.61</radii></ellipsoid></geometry>
+          <material><ambient>0.22 0.36 0.22 1</ambient><diffuse>0.28 0.45 0.28 1</diffuse></material>
+        </visual>
+        <visual name="c2">
+          <pose>0.85 0.57 6.34 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.25 1.25 1.70</radii></ellipsoid></geometry>
+          <material><ambient>0.25 0.39 0.24 1</ambient><diffuse>0.31 0.48 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

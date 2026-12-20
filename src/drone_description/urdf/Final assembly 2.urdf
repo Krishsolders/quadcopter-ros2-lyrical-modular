@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="Final assembly 2">
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.012976 0.034503 0.027277" rpy="0 0 0" />
+      <mass value="0.42418" />
+      <inertia ixx="9.0683E-05" ixy="5.0472E-09" ixz="-2.3075E-13"
+               iyy="0.00013374" iyz="1.3953E-10" izz="5.9738E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://drone_description/meshes/base_link.STL" /></geometry>
+      <material name="chassis_mat"><color rgba="0.61961 0.40784 0.2 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://drone_description/meshes/base_link.STL" /></geometry>
+    </collision>
+  </link>
+
+  <link name="front_left">
+    <inertial>
+      <origin xyz="2.0817E-16 0.0030958 -1.9429E-16" rpy="0 0 0" />
+      <mass value="0.0015299" />
+      <inertia ixx="1.0235E-06" ixy="0" ixz="0" iyy="1.0367E-06" iyz="0" izz="1.8768E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://drone_description/meshes/front_left.STL" /></geometry>
+      <material name="prop_red"><color rgba="1 0 0 1" /></material>
+    </visual>
+  </link>
+  <joint name="front_left_toMotor" type="continuous">
+    <origin xyz="-0.071797 0.057711 0.044932" rpy="1.5708 0 1.8584" />
+    <parent link="base_link" />
+    <child link="front_left" />
+    <axis xyz="0 -1 0" />
+  </joint>
+
+  <link name="front_right">
+    <inertial>
+      <origin xyz="1.3878E-17 9.5817E-05 1.0408E-17" rpy="0 0 0" />
+      <mass value="0.0015299" />
+      <inertia ixx="1.0235E-06" ixy="0" ixz="0" iyy="1.0367E-06" iyz="0" izz="1.8768E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://drone_description/meshes/front_right.STL" /></geometry>
+      <material name="prop_red"><color rgba="1 0 0 1" /></material>
+    </visual>
+  </link>
+  <joint name="front_right_toMotor" type="continuous">
+    <origin xyz="0.097908 0.057711 0.047932" rpy="1.5708 0 0.28764" />
+    <parent link="base_link" />
+    <child link="front_right" />
+    <axis xyz="0 1 0" />
+  </joint>
+
+  <link name="Back_left">
+    <inertial>
+      <origin xyz="0 9.5817E-05 -1.3878E-17" rpy="0 0 0" />
+      <mass value="0.0015299" />
+      <inertia ixx="1.0235E-06" ixy="0" ixz="0" iyy="1.0367E-06" iyz="0" izz="1.8768E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://drone_description/meshes/Back_left.STL" /></geometry>
+      <material name="prop_white"><color rgba="1 1 1 1" /></material>
+    </visual>
+  </link>
+  <joint name="Back_left_toMotor" type="continuous">
+    <origin xyz="-0.071797 -0.11199 0.047932" rpy="1.5708 0 -2.854" />
+    <parent link="base_link" />
+    <child link="Back_left" />
+    <axis xyz="0 1 0" />
+  </joint>
+
+  <link name="Back_right">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.0015299" />
+      <inertia ixx="1.0235e-06" ixy="0" ixz="0" iyy="1.0367e-06" iyz="0" izz="1.8768e-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://drone_description/meshes/Back_right.STL" /></geometry>
+      <material name="prop_white"><color rgba="1 1 1 1" /></material>
+    </visual>
+  </link>
+  <joint name="Back_right_toMotor" type="continuous">
+    <origin xyz="0.097908 -0.11199 0.047932" rpy="1.5708 0 -1.2832" />
+    <parent link="base_link" />
+    <child link="Back_right" />
+    <axis xyz="0 -1 0" />
+  </joint>
+
+  <!-- ==================== GAZEBO FLIGHT, ROTOR SPIN & WIND ==================== -->
+  <gazebo>
+    <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
+      <topic>/cmd_vel</topic>
+    </plugin>
+
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_topic>/odom</odom_topic>
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>100</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>front_left_toMotor</joint_name>
+      <topic>/prop/front_left/cmd_vel</topic>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>front_right_toMotor</joint_name>
+      <topic>/prop/front_right/cmd_vel</topic>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>Back_left_toMotor</joint_name>
+      <topic>/prop/Back_left/cmd_vel</topic>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>Back_right_toMotor</joint_name>
+      <topic>/prop/Back_right/cmd_vel</topic>
+      <initial_velocity>0.0</initial_velocity>
+    </plugin>
+
+    <enable_wind>true</enable_wind>
+  </gazebo>
+
+  <!-- ==================== HIGH-ACCURACY REALISTIC SENSORS ==================== -->
+  <gazebo reference="base_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>200</update_rate>
+      <topic>/imu/data</topic>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.00087</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.00087</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.00087</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.015</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.015</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.015</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+
+    <sensor name="altimeter" type="gpu_lidar">
+      <pose>0 0 0 0 1.570796 0</pose>
+      <always_on>true</always_on>
+      <update_rate>50</update_rate>
+      <topic>/altimeter/range</topic>
+      <ray>
+        <scan><horizontal><samples>1</samples><resolution>1</resolution></horizontal></scan>
+        <range><min>0.03</min><max>50.0</max></range>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev></noise>
+      </ray>
+    </sensor>
+
+    <sensor name="air_pressure_sensor" type="air_pressure">
+      <always_on>true</always_on>
+      <update_rate>50</update_rate>
+      <topic>/baro/pressure</topic>
+      <air_pressure>
+        <pressure><noise type="gaussian"><mean>0.0</mean><stddev>2.5</stddev></noise></pressure>
+      </air_pressure>
+    </sensor>
+
+    <sensor name="magnetometer_sensor" type="magnetometer">
+      <always_on>true</always_on>
+      <update_rate>50</update_rate>
+      <topic>/mag/data</topic>
+    </sensor>
+  </gazebo>
+
+</robot>
