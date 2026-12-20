@@ -31,6 +31,13 @@ def _launch_setup(context):
 
     return [
         SetEnvironmentVariable(name="GZ_SIM_RESOURCE_PATH", value=gz_resource_path),
+        SetEnvironmentVariable(name="QT_QPA_PLATFORM", value="xcb"),
+        SetEnvironmentVariable(name="__NV_PRIME_RENDER_OFFLOAD", value="1"),
+        SetEnvironmentVariable(name="__GLX_VENDOR_LIBRARY_NAME", value="nvidia"),
+        SetEnvironmentVariable(
+            name="__EGL_VENDOR_LIBRARY_FILENAMES",
+            value="/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+        ),
         Node(
             package="ros_gz_bridge",
             executable="parameter_bridge",
