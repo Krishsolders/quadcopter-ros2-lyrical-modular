@@ -1,0 +1,1409 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="disaster_world">
+    <physics name="2ms" type="dart">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+
+    <plugin filename="gz-sim-wind-effects-system" name="gz::sim::systems::WindEffects">
+      <force_approximation_scaling_factor>0.05</force_approximation_scaling_factor>
+      <horizontal>
+        <magnitude>
+          <time_for_rise>5.0</time_for_rise>
+          <sin><amplitude_percent>0.55</amplitude_percent><period>12.0</period></sin>
+          <noise type="gaussian"><mean>0.0</mean><stddev>0.45</stddev></noise>
+        </magnitude>
+        <direction>
+          <time_for_rise>10.0</time_for_rise>
+          <sin><amplitude>0.5</amplitude><period>20.0</period></sin>
+        </direction>
+      </horizontal>
+      <vertical>
+        <noise type="gaussian"><mean>0.0</mean><stddev>0.12</stddev></noise>
+      </vertical>
+    </plugin>
+
+    <wind>
+      <linear_velocity>3.80 -1.60 0.0</linear_velocity>
+    </wind>
+
+    <gravity>0 0 -9.80665</gravity>
+    <magnetic_field>5.5645e-6 2.28758e-5 -4.23884e-5</magnetic_field>
+    <atmosphere type="adiabatic"/>
+
+    <scene>
+      <ambient>0.62 0.58 0.52 1.0</ambient>
+      <background>0.68 0.63 0.56 1.0</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 150 0 0 0</pose>
+      <diffuse>0.94 0.87 0.76 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.48 0.36 -0.80</direction>
+    </light>
+
+    <model name="disaster_terrain">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <heightmap>
+              <uri>model://drone_description/worlds/disaster_heightmap.png</uri>
+              <size>200.0 200.0 6.5</size>
+              <pos>0 0 0</pos>
+            </heightmap>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <heightmap>
+              <use_terrain_paging>false</use_terrain_paging>
+              <texture>
+                <diffuse>model://drone_description/worlds/disaster_texture.png</diffuse>
+                <normal>model://drone_description/worlds/flat_normal.png</normal>
+                <size>200.0</size>
+              </texture>
+              <uri>model://drone_description/worlds/disaster_heightmap.png</uri>
+              <size>200.0 200.0 6.5</size>
+              <pos>0 0 0</pos>
+            </heightmap>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Rigid Launch Pad Helipad at (0,0) -->
+    <model name="launch_pad">
+      <static>true</static>
+      <pose>0 0 0.020 0 0 0</pose>
+      <link name="link">
+        <collision name="pad_collision">
+          <geometry><cylinder><radius>1.8</radius><length>0.04</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="pad">
+          <geometry><cylinder><radius>1.8</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.28 0.30 0.32 1</diffuse></material>
+        </visual>
+        <visual name="ring">
+          <pose>0 0 0.021 0 0 0</pose>
+          <geometry><cylinder><radius>1.4</radius><length>0.004</length></cylinder></geometry>
+          <material><ambient>0.85 0.65 0.10 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <visual name="inner">
+          <pose>0 0 0.023 0 0 0</pose>
+          <geometry><cylinder><radius>1.18</radius><length>0.003</length></cylinder></geometry>
+          <material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.28 0.30 0.32 1</diffuse></material>
+        </visual>
+        <visual name="h_left">
+          <pose>-0.45 0 0.025 0 0 0</pose>
+          <geometry><box><size>0.18 1.05 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="h_right">
+          <pose>0.45 0 0.025 0 0 0</pose>
+          <geometry><box><size>0.18 1.05 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="h_bar">
+          <pose>0 0 0.025 0 0 0</pose>
+          <geometry><box><size>0.90 0.18 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="collapsed_bldg_1">
+      <static>true</static>
+      <pose>12.00 9.50 4.00 0.320 0.180 0.400</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>8.00 6.00 9.50</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>8.00 6.00 9.50</size></box></geometry>
+          <material><ambient>0.43 0.41 0.38 1</ambient><diffuse>0.58 0.55 0.50 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="collapsed_bldg_2">
+      <static>true</static>
+      <pose>-13.50 11.00 3.20 -0.280 0.350 -0.550</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>9.50 5.50 8.00</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>9.50 5.50 8.00</size></box></geometry>
+          <material><ambient>0.39 0.38 0.35 1</ambient><diffuse>0.52 0.50 0.47 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="collapsed_bldg_3">
+      <static>true</static>
+      <pose>14.00 -11.50 2.80 0.420 -0.220 0.850</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>7.50 7.50 7.00</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>7.50 7.50 7.00</size></box></geometry>
+          <material><ambient>0.46 0.42 0.36 1</ambient><diffuse>0.62 0.56 0.48 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="collapsed_bldg_4">
+      <static>true</static>
+      <pose>-11.50 -12.00 4.50 -0.180 -0.300 0.250</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>8.50 6.00 11.00</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>8.50 6.00 11.00</size></box></geometry>
+          <material><ambient>0.37 0.36 0.35 1</ambient><diffuse>0.49 0.48 0.46 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="slab_lean_1">
+      <static>true</static>
+      <pose>7.00 3.50 1.40 0.480 0.120 0.200</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>5.20 3.20 0.45</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>5.20 3.20 0.45</size></box></geometry>
+          <material><ambient>0.48 0.46 0.43 1</ambient><diffuse>0.64 0.62 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="slab_lean_2">
+      <static>true</static>
+      <pose>-6.80 3.80 1.60 -0.520 0.150 -0.450</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>4.80 3.60 0.48</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>4.80 3.60 0.48</size></box></geometry>
+          <material><ambient>0.45 0.43 0.41 1</ambient><diffuse>0.60 0.58 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="slab_lean_3">
+      <static>true</static>
+      <pose>5.80 -6.20 1.30 0.360 -0.400 0.900</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>5.00 3.00 0.42</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>5.00 3.00 0.42</size></box></geometry>
+          <material><ambient>0.42 0.41 0.38 1</ambient><diffuse>0.56 0.54 0.50 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="slab_bridge">
+      <static>true</static>
+      <pose>0.00 10.50 3.20 0.050 0.120 0.100</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>9.00 2.40 0.55</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>9.00 2.40 0.55</size></box></geometry>
+          <material><ambient>0.46 0.44 0.41 1</ambient><diffuse>0.62 0.59 0.54 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="girder_1">
+      <static>true</static>
+      <pose>-4.50 -5.50 0.80 0.000 0.240 0.650</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>6.50 0.55 0.55</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>6.50 0.55 0.55</size></box></geometry>
+          <material><ambient>0.33 0.20 0.15 1</ambient><diffuse>0.44 0.26 0.20 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="girder_2">
+      <static>true</static>
+      <pose>9.50 -2.00 1.20 0.000 -0.320 1.200</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>7.00 0.50 0.50</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>7.00 0.50 0.50</size></box></geometry>
+          <material><ambient>0.32 0.18 0.14 1</ambient><diffuse>0.42 0.24 0.19 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pillar_1">
+      <static>true</static>
+      <pose>4.50 -1.50 1.80 0.120 0.080 0.000</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.55</radius><length>3.80</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.55</radius><length>3.80</length></cylinder></geometry>
+          <material><ambient>0.43 0.42 0.39 1</ambient><diffuse>0.58 0.56 0.52 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pillar_2">
+      <static>true</static>
+      <pose>4.50 6.50 2.20 -0.180 0.140 0.200</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.52</radius><length>4.60</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.52</radius><length>4.60</length></cylinder></geometry>
+          <material><ambient>0.41 0.40 0.38 1</ambient><diffuse>0.55 0.53 0.50 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pillar_3">
+      <static>true</static>
+      <pose>-4.50 8.00 2.50 0.200 -0.100 0.100</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.58</radius><length>5.20</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.58</radius><length>5.20</length></cylinder></geometry>
+          <material><ambient>0.41 0.39 0.36 1</ambient><diffuse>0.54 0.52 0.48 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pillar_4">
+      <static>true</static>
+      <pose>-5.20 -1.80 1.60 -0.150 -0.160 0.400</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.50</radius><length>3.40</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.50</radius><length>3.40</length></cylinder></geometry>
+          <material><ambient>0.45 0.43 0.39 1</ambient><diffuse>0.60 0.57 0.52 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pillar_5">
+      <static>true</static>
+      <pose>8.50 13.50 3.00 0.260 0.120 0.300</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.65</radius><length>6.20</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.65</radius><length>6.20</length></cylinder></geometry>
+          <material><ambient>0.39 0.38 0.35 1</ambient><diffuse>0.52 0.50 0.46 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_0">
+      <static>true</static>
+      <pose>8.75 8.12 0.28 0.071 0.040 2.460</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.62 1.90 0.61</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.62 1.90 0.61</size></box></geometry>
+          <material><ambient>0.36 0.34 0.32 1</ambient><diffuse>0.48 0.46 0.43 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_1">
+      <static>true</static>
+      <pose>-14.49 -4.49 0.52 0.080 -0.272 2.565</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.03 1.75 1.15</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.03 1.75 1.15</size></box></geometry>
+          <material><ambient>0.36 0.35 0.32 1</ambient><diffuse>0.48 0.46 0.43 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_2">
+      <static>true</static>
+      <pose>-15.56 5.09 0.33 0.336 0.301 2.528</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.90 1.65 0.73</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.90 1.65 0.73</size></box></geometry>
+          <material><ambient>0.36 0.35 0.32 1</ambient><diffuse>0.49 0.47 0.43 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_3">
+      <static>true</static>
+      <pose>12.09 -0.03 0.50 -0.030 0.264 2.210</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.92 1.18 1.11</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.92 1.18 1.11</size></box></geometry>
+          <material><ambient>0.37 0.36 0.33 1</ambient><diffuse>0.50 0.48 0.44 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_4">
+      <static>true</static>
+      <pose>-4.55 -2.41 0.43 0.060 -0.001 0.366</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.94 1.21 0.96</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.94 1.21 0.96</size></box></geometry>
+          <material><ambient>0.39 0.38 0.35 1</ambient><diffuse>0.52 0.50 0.47 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_5">
+      <static>true</static>
+      <pose>-15.44 -0.62 0.68 -0.056 0.298 1.505</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.76 1.39 1.51</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.76 1.39 1.51</size></box></geometry>
+          <material><ambient>0.37 0.35 0.33 1</ambient><diffuse>0.49 0.47 0.43 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_6">
+      <static>true</static>
+      <pose>-5.13 -0.58 0.25 0.271 -0.278 1.954</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.16 0.88 0.55</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.16 0.88 0.55</size></box></geometry>
+          <material><ambient>0.45 0.43 0.40 1</ambient><diffuse>0.60 0.58 0.54 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_7">
+      <static>true</static>
+      <pose>-11.44 2.18 0.54 -0.021 0.301 3.100</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.17 1.94 1.19</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.17 1.94 1.19</size></box></geometry>
+          <material><ambient>0.40 0.39 0.36 1</ambient><diffuse>0.54 0.52 0.48 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_8">
+      <static>true</static>
+      <pose>-12.23 -3.61 0.62 -0.015 0.269 1.360</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.87 1.13 1.38</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.87 1.13 1.38</size></box></geometry>
+          <material><ambient>0.41 0.40 0.37 1</ambient><diffuse>0.55 0.53 0.49 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_9">
+      <static>true</static>
+      <pose>-2.37 8.29 0.52 0.016 -0.007 2.894</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.85 1.62 1.16</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.85 1.62 1.16</size></box></geometry>
+          <material><ambient>0.40 0.39 0.36 1</ambient><diffuse>0.54 0.52 0.48 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_10">
+      <static>true</static>
+      <pose>-0.74 11.67 0.62 0.285 0.232 0.994</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.62 1.86 1.39</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.62 1.86 1.39</size></box></geometry>
+          <material><ambient>0.42 0.41 0.38 1</ambient><diffuse>0.57 0.54 0.50 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_11">
+      <static>true</static>
+      <pose>5.37 -3.09 0.48 0.326 0.327 2.645</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.90 1.80 1.07</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.90 1.80 1.07</size></box></geometry>
+          <material><ambient>0.40 0.39 0.36 1</ambient><diffuse>0.54 0.52 0.48 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_12">
+      <static>true</static>
+      <pose>-5.66 0.75 0.27 -0.062 -0.035 0.044</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.23 1.40 0.61</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.23 1.40 0.61</size></box></geometry>
+          <material><ambient>0.46 0.44 0.41 1</ambient><diffuse>0.61 0.59 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_13">
+      <static>true</static>
+      <pose>13.05 0.02 0.62 0.085 0.176 3.003</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.29 0.82 1.37</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.29 0.82 1.37</size></box></geometry>
+          <material><ambient>0.36 0.35 0.32 1</ambient><diffuse>0.48 0.47 0.43 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_14">
+      <static>true</static>
+      <pose>-6.77 -12.05 0.51 0.315 -0.006 2.262</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.05 1.14 1.14</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.05 1.14 1.14</size></box></geometry>
+          <material><ambient>0.47 0.45 0.41 1</ambient><diffuse>0.62 0.60 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_15">
+      <static>true</static>
+      <pose>5.27 5.97 0.66 -0.291 0.118 2.936</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.74 2.04 1.46</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.74 2.04 1.46</size></box></geometry>
+          <material><ambient>0.41 0.40 0.37 1</ambient><diffuse>0.55 0.53 0.49 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_16">
+      <static>true</static>
+      <pose>3.71 -17.40 0.62 -0.212 -0.340 0.333</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.29 1.28 1.39</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.29 1.28 1.39</size></box></geometry>
+          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.56 0.53 0.49 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_17">
+      <static>true</static>
+      <pose>4.21 -3.58 0.61 0.007 -0.121 0.954</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.36 1.19 1.35</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.36 1.19 1.35</size></box></geometry>
+          <material><ambient>0.32 0.31 0.28 1</ambient><diffuse>0.43 0.41 0.38 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_18">
+      <static>true</static>
+      <pose>-3.00 5.79 0.62 0.014 -0.046 1.056</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.32 1.50 1.39</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.32 1.50 1.39</size></box></geometry>
+          <material><ambient>0.35 0.33 0.31 1</ambient><diffuse>0.46 0.44 0.41 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_19">
+      <static>true</static>
+      <pose>-11.77 -8.35 0.32 -0.318 0.031 2.634</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.91 1.26 0.72</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.91 1.26 0.72</size></box></geometry>
+          <material><ambient>0.49 0.47 0.44 1</ambient><diffuse>0.66 0.63 0.59 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_20">
+      <static>true</static>
+      <pose>-14.81 4.63 0.66 0.021 0.200 1.623</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.10 1.70 1.47</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.10 1.70 1.47</size></box></geometry>
+          <material><ambient>0.34 0.33 0.30 1</ambient><diffuse>0.45 0.44 0.40 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_21">
+      <static>true</static>
+      <pose>6.82 -1.91 0.44 -0.295 -0.137 1.080</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.15 1.25 0.97</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.15 1.25 0.97</size></box></geometry>
+          <material><ambient>0.40 0.38 0.35 1</ambient><diffuse>0.53 0.51 0.47 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_22">
+      <static>true</static>
+      <pose>-1.00 11.82 0.46 -0.013 -0.266 2.501</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.05 1.28 1.01</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.05 1.28 1.01</size></box></geometry>
+          <material><ambient>0.38 0.36 0.34 1</ambient><diffuse>0.50 0.48 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_23">
+      <static>true</static>
+      <pose>4.74 -15.69 0.70 0.102 -0.064 2.460</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.16 1.02 1.55</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.16 1.02 1.55</size></box></geometry>
+          <material><ambient>0.49 0.47 0.43 1</ambient><diffuse>0.65 0.62 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_24">
+      <static>true</static>
+      <pose>8.38 -11.61 0.30 0.051 0.027 0.344</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>2.34 1.19 0.67</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>2.34 1.19 0.67</size></box></geometry>
+          <material><ambient>0.42 0.41 0.38 1</ambient><diffuse>0.57 0.54 0.50 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_25">
+      <static>true</static>
+      <pose>-2.69 -12.40 0.37 0.039 -0.279 0.828</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.71 1.00 0.82</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.71 1.00 0.82</size></box></geometry>
+          <material><ambient>0.37 0.35 0.33 1</ambient><diffuse>0.49 0.47 0.44 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_26">
+      <static>true</static>
+      <pose>6.94 -2.02 0.58 0.091 0.005 0.869</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.90 1.76 1.29</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.90 1.76 1.29</size></box></geometry>
+          <material><ambient>0.35 0.34 0.31 1</ambient><diffuse>0.47 0.45 0.42 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="rubble_27">
+      <static>true</static>
+      <pose>4.66 -7.62 0.26 0.279 0.194 1.302</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>1.30 1.07 0.57</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.30 1.07 0.57</size></box></geometry>
+          <material><ambient>0.40 0.38 0.35 1</ambient><diffuse>0.53 0.51 0.47 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

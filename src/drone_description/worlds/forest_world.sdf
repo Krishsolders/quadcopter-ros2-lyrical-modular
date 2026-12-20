@@ -1,0 +1,3354 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="forest_world">
+    <physics name="2ms" type="dart">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+
+    <plugin filename="gz-sim-wind-effects-system" name="gz::sim::systems::WindEffects">
+      <force_approximation_scaling_factor>0.05</force_approximation_scaling_factor>
+      <horizontal>
+        <magnitude>
+          <time_for_rise>5.0</time_for_rise>
+          <sin><amplitude_percent>0.35</amplitude_percent><period>12.0</period></sin>
+          <noise type="gaussian"><mean>0.0</mean><stddev>0.25</stddev></noise>
+        </magnitude>
+        <direction>
+          <time_for_rise>10.0</time_for_rise>
+          <sin><amplitude>0.5</amplitude><period>20.0</period></sin>
+        </direction>
+      </horizontal>
+      <vertical>
+        <noise type="gaussian"><mean>0.0</mean><stddev>0.12</stddev></noise>
+      </vertical>
+    </plugin>
+
+    <wind>
+      <linear_velocity>1.80 0.90 0.0</linear_velocity>
+    </wind>
+
+    <gravity>0 0 -9.80665</gravity>
+    <magnetic_field>5.5645e-6 2.28758e-5 -4.23884e-5</magnetic_field>
+    <atmosphere type="adiabatic"/>
+
+    <scene>
+      <ambient>0.48 0.56 0.46 1.0</ambient>
+      <background>0.44 0.68 0.78 1.0</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 150 0 0 0</pose>
+      <diffuse>0.88 0.90 0.82 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.38 0.42 -0.82</direction>
+    </light>
+
+    <model name="forest_terrain">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <heightmap>
+              <uri>model://drone_description/worlds/forest_heightmap.png</uri>
+              <size>240.0 240.0 10.0</size>
+              <pos>0 0 0</pos>
+            </heightmap>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <heightmap>
+              <use_terrain_paging>false</use_terrain_paging>
+              <texture>
+                <diffuse>model://drone_description/worlds/forest_texture.png</diffuse>
+                <normal>model://drone_description/worlds/flat_normal.png</normal>
+                <size>240.0</size>
+              </texture>
+              <uri>model://drone_description/worlds/forest_heightmap.png</uri>
+              <size>240.0 240.0 10.0</size>
+              <pos>0 0 0</pos>
+            </heightmap>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Rigid Launch Pad Helipad at (0,0) -->
+    <model name="launch_pad">
+      <static>true</static>
+      <pose>0 0 0.020 0 0 0</pose>
+      <link name="link">
+        <collision name="pad_collision">
+          <geometry><cylinder><radius>1.8</radius><length>0.04</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="pad">
+          <geometry><cylinder><radius>1.8</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.28 0.30 0.32 1</diffuse></material>
+        </visual>
+        <visual name="ring">
+          <pose>0 0 0.021 0 0 0</pose>
+          <geometry><cylinder><radius>1.4</radius><length>0.004</length></cylinder></geometry>
+          <material><ambient>0.85 0.65 0.10 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <visual name="inner">
+          <pose>0 0 0.023 0 0 0</pose>
+          <geometry><cylinder><radius>1.18</radius><length>0.003</length></cylinder></geometry>
+          <material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.28 0.30 0.32 1</diffuse></material>
+        </visual>
+        <visual name="h_left">
+          <pose>-0.45 0 0.025 0 0 0</pose>
+          <geometry><box><size>0.18 1.05 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="h_right">
+          <pose>0.45 0 0.025 0 0 0</pose>
+          <geometry><box><size>0.18 1.05 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="h_bar">
+          <pose>0 0 0.025 0 0 0</pose>
+          <geometry><box><size>0.90 0.18 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="canopy_tree_0">
+      <static>true</static>
+      <pose>4.20 2.00 -0.15 0 0 5.73</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.89 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>5.78</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 2.89 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>5.78</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 6.98 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 7.98 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_1">
+      <static>true</static>
+      <pose>4.20 -2.00 -0.15 0 0 0.34</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>6.12</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>6.12</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 5.52 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.12 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 8.52 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_2">
+      <static>true</static>
+      <pose>8.50 1.80 2.79 0 0 4.66</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.57 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>7.14</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.57 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>7.14</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.54 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.14 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.54 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_3">
+      <static>true</static>
+      <pose>8.50 -1.80 2.79 0 0 3.67</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.40 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>6.80</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.40 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>6.80</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 8.00 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 9.00 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_4">
+      <static>true</static>
+      <pose>-4.50 2.50 -0.15 0 0 0.08</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.23 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>6.46</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.23 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>6.46</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 5.86 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.46 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 8.86 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_5">
+      <static>true</static>
+      <pose>-4.50 -2.50 -0.15 0 0 1.60</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.99 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>5.98</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 2.99 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>5.98</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 5.38 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 6.98 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 8.38 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_6">
+      <static>true</static>
+      <pose>0.00 5.20 -0.15 0 0 4.50</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.74 0 0 0</pose>
+          <geometry><cylinder><radius>0.34</radius><length>7.48</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.74 0 0 0</pose>
+          <geometry><cylinder><radius>0.34</radius><length>7.48</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 8.68 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 9.68 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_7">
+      <static>true</static>
+      <pose>0.00 -5.20 -0.15 0 0 3.32</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.81 0 0 0</pose>
+          <geometry><cylinder><radius>0.34</radius><length>7.62</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.81 0 0 0</pose>
+          <geometry><cylinder><radius>0.34</radius><length>7.62</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.02 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.62 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.02 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_8">
+      <static>true</static>
+      <pose>-10.14 -5.67 2.75 0 0 3.53</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.59 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>9.18</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.59 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>9.18</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.58 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 10.18 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.58 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_9">
+      <static>true</static>
+      <pose>-24.12 5.05 1.77 0 0 1.81</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.04 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>6.08</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.04 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>6.08</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 7.28 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 8.28 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_10">
+      <static>true</static>
+      <pose>-6.10 24.71 2.01 0 0 3.56</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.70 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>9.39</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.70 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>9.39</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.79 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 10.39 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.79 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_11">
+      <static>true</static>
+      <pose>10.46 4.95 2.87 0 0 5.52</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.25 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>8.50</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.25 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>8.50</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.90 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.50 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.90 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_12">
+      <static>true</static>
+      <pose>-12.91 14.36 2.28 0 0 6.16</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.96 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>7.92</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.96 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>7.92</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 9.12 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 10.12 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_13">
+      <static>true</static>
+      <pose>-9.87 6.81 2.67 0 0 3.47</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.22 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>6.44</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.22 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>6.44</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 5.84 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.44 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 8.84 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_14">
+      <static>true</static>
+      <pose>22.32 18.66 4.44 0 0 4.59</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.02 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>8.04</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.02 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>8.04</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.44 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.04 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.44 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_15">
+      <static>true</static>
+      <pose>12.70 -11.56 3.46 0 0 0.55</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.48 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>6.97</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.48 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>6.97</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 8.17 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 9.17 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_16">
+      <static>true</static>
+      <pose>-20.47 14.00 2.24 0 0 0.88</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>7.15</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>7.15</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.55 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.15 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.55 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_17">
+      <static>true</static>
+      <pose>-15.42 -3.46 2.40 0 0 3.52</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.11 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>8.21</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.11 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>8.21</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.61 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.21 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.61 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_18">
+      <static>true</static>
+      <pose>4.09 5.88 -0.15 0 0 5.19</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.70 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>5.39</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 2.70 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>5.39</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 6.59 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 7.59 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_19">
+      <static>true</static>
+      <pose>14.74 20.49 3.07 0 0 0.75</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.35 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>6.70</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.35 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>6.70</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.10 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.70 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.10 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_20">
+      <static>true</static>
+      <pose>-11.17 -15.87 2.52 0 0 0.93</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.49 0 0 0</pose>
+          <geometry><cylinder><radius>0.33</radius><length>8.97</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.49 0 0 0</pose>
+          <geometry><cylinder><radius>0.33</radius><length>8.97</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.37 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.97 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.37 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_21">
+      <static>true</static>
+      <pose>-11.42 28.16 2.24 0 0 3.14</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>8.12</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>8.12</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 9.32 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 10.32 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_22">
+      <static>true</static>
+      <pose>15.49 3.16 3.10 0 0 1.92</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.49 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>8.97</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.49 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>8.97</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.37 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.97 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.37 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_23">
+      <static>true</static>
+      <pose>5.02 -8.07 2.79 0 0 0.88</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.26 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>8.52</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.26 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>8.52</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.92 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.52 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.92 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_24">
+      <static>true</static>
+      <pose>10.27 -26.29 4.28 0 0 1.00</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.95 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>5.89</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 2.95 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>5.89</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 7.09 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 8.09 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_25">
+      <static>true</static>
+      <pose>7.06 -25.77 4.20 0 0 2.67</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.54 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>7.07</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.54 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>7.07</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.47 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.07 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.47 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_26">
+      <static>true</static>
+      <pose>7.75 -6.44 2.79 0 0 4.98</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.50 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>9.01</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.50 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>9.01</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.41 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 10.01 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.41 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_27">
+      <static>true</static>
+      <pose>-4.22 6.89 -0.15 0 0 1.08</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.07 0 0 0</pose>
+          <geometry><cylinder><radius>0.34</radius><length>8.15</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.07 0 0 0</pose>
+          <geometry><cylinder><radius>0.34</radius><length>8.15</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 9.35 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 10.35 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_28">
+      <static>true</static>
+      <pose>-5.22 28.65 2.01 0 0 5.06</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>9.24</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>9.24</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.64 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 10.24 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.64 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_29">
+      <static>true</static>
+      <pose>25.49 21.69 5.07 0 0 0.47</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.26 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>6.51</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.26 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>6.51</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 5.91 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.51 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 8.91 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_30">
+      <static>true</static>
+      <pose>20.10 13.77 3.93 0 0 1.58</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>5.15</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 2.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>5.15</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 6.35 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 7.35 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_31">
+      <static>true</static>
+      <pose>-20.13 -22.27 0.95 0 0 4.20</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.81 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>7.62</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.81 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>7.62</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.02 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.62 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.02 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_32">
+      <static>true</static>
+      <pose>4.29 -12.09 2.95 0 0 0.04</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.01 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>8.02</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.01 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>8.02</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.42 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.02 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.42 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_33">
+      <static>true</static>
+      <pose>-19.95 -6.81 1.54 0 0 2.02</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>9.24</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>9.24</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 10.44 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 11.44 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_34">
+      <static>true</static>
+      <pose>11.43 10.79 2.87 0 0 0.97</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.54 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>7.08</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.54 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>7.08</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.48 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.08 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.48 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_35">
+      <static>true</static>
+      <pose>-12.72 -21.54 2.20 0 0 1.45</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.36 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>6.71</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.36 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>6.71</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.11 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.71 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.11 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_36">
+      <static>true</static>
+      <pose>14.87 15.35 3.10 0 0 5.57</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.04 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>8.09</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.04 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>8.09</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 9.29 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 10.29 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_37">
+      <static>true</static>
+      <pose>-1.23 -12.83 2.95 0 0 1.00</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.56 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>7.11</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.56 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>7.11</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.51 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.11 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.51 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_38">
+      <static>true</static>
+      <pose>32.17 10.37 6.01 0 0 4.52</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.52 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>7.04</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.52 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>7.04</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.44 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.04 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.44 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_39">
+      <static>true</static>
+      <pose>-6.84 -11.85 2.75 0 0 5.72</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.65 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>9.30</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.65 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>9.30</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 10.50 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 11.50 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_40">
+      <static>true</static>
+      <pose>2.78 -18.93 3.42 0 0 1.55</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.59 0 0 0</pose>
+          <geometry><cylinder><radius>0.42</radius><length>9.18</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.59 0 0 0</pose>
+          <geometry><cylinder><radius>0.42</radius><length>9.18</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.58 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 10.18 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.58 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_41">
+      <static>true</static>
+      <pose>16.48 6.32 3.30 0 0 5.42</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.16 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>6.31</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.16 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>6.31</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 5.71 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.31 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 8.71 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_42">
+      <static>true</static>
+      <pose>-0.54 -30.04 3.89 0 0 2.01</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.08 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>8.16</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.08 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>8.16</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 9.36 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 10.36 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_43">
+      <static>true</static>
+      <pose>-2.40 23.82 1.97 0 0 4.85</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.71 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>9.42</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.71 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>9.42</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.82 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 10.42 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.82 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_44">
+      <static>true</static>
+      <pose>-4.03 -17.33 3.03 0 0 3.65</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.08 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>6.15</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.08 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>6.15</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 5.55 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.15 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 8.55 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_45">
+      <static>true</static>
+      <pose>5.87 27.72 2.12 0 0 2.20</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>6.13</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>6.13</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 7.33 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 8.33 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_46">
+      <static>true</static>
+      <pose>3.76 9.91 2.79 0 0 5.57</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.85 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>7.70</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.85 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>7.70</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.10 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.70 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.10 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_47">
+      <static>true</static>
+      <pose>-15.93 -26.86 2.01 0 0 4.37</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.63 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>5.27</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 2.63 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>5.27</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 4.67 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 6.27 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 7.67 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_48">
+      <static>true</static>
+      <pose>7.66 19.08 2.44 0 0 2.01</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>9.16</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>9.16</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 10.36 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 11.36 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_49">
+      <static>true</static>
+      <pose>-12.47 -0.88 2.60 0 0 3.60</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.35</radius><length>9.23</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.35</radius><length>9.23</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.63 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 10.23 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.63 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_50">
+      <static>true</static>
+      <pose>-15.98 27.82 2.63 0 0 1.85</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.82 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>7.65</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.82 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>7.65</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.05 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.65 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.05 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_51">
+      <static>true</static>
+      <pose>-9.71 1.16 2.79 0 0 1.80</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.64 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>5.28</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 2.64 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>5.28</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 6.48 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 7.48 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_52">
+      <static>true</static>
+      <pose>-19.90 -16.75 1.07 0 0 5.90</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.88 0 0 0</pose>
+          <geometry><cylinder><radius>0.42</radius><length>7.76</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.88 0 0 0</pose>
+          <geometry><cylinder><radius>0.42</radius><length>7.76</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.16 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.76 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.16 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_53">
+      <static>true</static>
+      <pose>-4.99 20.35 2.12 0 0 6.13</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.21 0 0 0</pose>
+          <geometry><cylinder><radius>0.42</radius><length>6.41</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.21 0 0 0</pose>
+          <geometry><cylinder><radius>0.42</radius><length>6.41</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 5.81 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.41 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 8.81 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_54">
+      <static>true</static>
+      <pose>2.44 26.19 1.97 0 0 0.99</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.78 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>7.57</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.78 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>7.57</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 8.77 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 9.77 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_55">
+      <static>true</static>
+      <pose>17.37 24.36 3.34 0 0 5.76</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.22 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>8.44</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.22 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>8.44</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.84 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.44 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.84 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_56">
+      <static>true</static>
+      <pose>14.20 -6.07 3.30 0 0 4.49</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.22 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>6.45</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.22 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>6.45</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 5.85 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.45 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 8.85 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_57">
+      <static>true</static>
+      <pose>9.44 15.80 2.67 0 0 0.07</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.50 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>9.01</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.50 0 0 0</pose>
+          <geometry><cylinder><radius>0.41</radius><length>9.01</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 10.21 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 11.21 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_58">
+      <static>true</static>
+      <pose>1.32 -27.19 3.97 0 0 0.68</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.27 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>8.54</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.27 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>8.54</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.94 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.54 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.94 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_59">
+      <static>true</static>
+      <pose>3.38 20.54 2.24 0 0 2.74</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.52 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>9.04</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.52 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>9.04</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.44 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 10.04 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.44 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_60">
+      <static>true</static>
+      <pose>-6.79 -15.00 2.79 0 0 5.58</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.38</radius><length>9.25</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.38</radius><length>9.25</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 10.45 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 11.45 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_61">
+      <static>true</static>
+      <pose>-24.79 -22.44 0.48 0 0 5.49</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.67 0 0 0</pose>
+          <geometry><cylinder><radius>0.39</radius><length>5.35</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 2.67 0 0 0</pose>
+          <geometry><cylinder><radius>0.39</radius><length>5.35</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 4.75 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 6.35 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 7.75 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_62">
+      <static>true</static>
+      <pose>-4.13 -7.70 -0.15 0 0 1.58</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.37 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>6.74</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.37 0 0 0</pose>
+          <geometry><cylinder><radius>0.36</radius><length>6.74</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.14 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 7.74 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.14 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_63">
+      <static>true</static>
+      <pose>16.17 -27.25 4.24 0 0 2.80</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.07 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>8.14</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.07 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>8.14</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 9.34 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 10.34 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_64">
+      <static>true</static>
+      <pose>-4.09 32.94 2.32 0 0 5.81</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>8.12</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>8.12</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.52 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.12 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.52 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_65">
+      <static>true</static>
+      <pose>-3.71 16.84 2.32 0 0 1.32</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.69 0 0 0</pose>
+          <geometry><cylinder><radius>0.38</radius><length>7.38</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.69 0 0 0</pose>
+          <geometry><cylinder><radius>0.38</radius><length>7.38</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 6.78 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 8.38 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 9.78 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_66">
+      <static>true</static>
+      <pose>-31.68 2.41 0.83 0 0 0.66</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.45 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>8.90</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.45 0 0 0</pose>
+          <geometry><cylinder><radius>0.32</radius><length>8.90</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 10.10 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 11.10 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_67">
+      <static>true</static>
+      <pose>20.05 6.07 3.77 0 0 2.61</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.57 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>5.15</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 2.57 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>5.15</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 4.55 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 6.15 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 7.55 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_68">
+      <static>true</static>
+      <pose>-16.57 -16.71 1.69 0 0 4.28</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.64 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>9.27</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.64 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>9.27</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 8.67 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 10.27 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 11.67 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="canopy_tree_69">
+      <static>true</static>
+      <pose>17.38 12.22 3.34 0 0 5.48</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.55 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>7.11</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 3.55 0 0 0</pose>
+          <geometry><cylinder><radius>0.40</radius><length>7.11</length></cylinder></geometry>
+          <material><ambient>0.28 0.19 0.11 1</ambient><diffuse>0.36 0.24 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_main">
+          <pose>0 0 8.31 0 0 0</pose>
+          <geometry><ellipsoid><radii>2.2 2.0 1.8</radii></ellipsoid></geometry>
+          <material><ambient>0.12 0.29 0.11 1</ambient><diffuse>0.16 0.38 0.14 1</diffuse></material>
+        </visual>
+        <visual name="canopy_top">
+          <pose>0.6 0.4 9.31 0 0 0</pose>
+          <geometry><ellipsoid><radii>1.4 1.3 1.2</radii></ellipsoid></geometry>
+          <material><ambient>0.16 0.34 0.13 1</ambient><diffuse>0.22 0.44 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_70">
+      <static>true</static>
+      <pose>6.46 -29.59 4.20 0 0 5.51</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.13 0 0 0</pose>
+          <geometry><cylinder><radius>0.39</radius><length>8.26</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.13 0 0 0</pose>
+          <geometry><cylinder><radius>0.39</radius><length>8.26</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.66 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.26 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.66 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="forest_pine_71">
+      <static>true</static>
+      <pose>-32.77 -2.04 0.44 0 0 0.07</pose>
+      <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 4.24 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>8.47</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="trunk">
+          <pose>0 0 4.24 0 0 0</pose>
+          <geometry><cylinder><radius>0.37</radius><length>8.47</length></cylinder></geometry>
+          <material><ambient>0.24 0.15 0.08 1</ambient><diffuse>0.32 0.20 0.11 1</diffuse></material>
+        </visual>
+        <visual name="cone_1">
+          <pose>0 0 7.87 0 0 0</pose>
+          <geometry><cone><radius>1.95</radius><length>3.0</length></cone></geometry>
+          <material><ambient>0.07 0.22 0.09 1</ambient><diffuse>0.10 0.30 0.13 1</diffuse></material>
+        </visual>
+        <visual name="cone_2">
+          <pose>0 0 9.47 0 0 0</pose>
+          <geometry><cone><radius>1.45</radius><length>2.6</length></cone></geometry>
+          <material><ambient>0.09 0.26 0.11 1</ambient><diffuse>0.13 0.34 0.15 1</diffuse></material>
+        </visual>
+        <visual name="cone_3">
+          <pose>0 0 10.87 0 0 0</pose>
+          <geometry><cone><radius>0.95</radius><length>2.2</length></cone></geometry>
+          <material><ambient>0.11 0.30 0.13 1</ambient><diffuse>0.16 0.39 0.17 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

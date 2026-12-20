@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <sdf version="1.9">
   <world name="mountain_world">
-    <physics name="1ms" type="ignored">
+    <physics name="2ms" type="dart">
       <max_step_size>0.002</max_step_size>
       <real_time_factor>1.0</real_time_factor>
     </physics>
@@ -64,22 +64,38 @@
         <collision name="collision">
           <geometry>
             <heightmap>
-              <uri>/home/krishna/ros2_ws/src/drone_description/worlds/mountain_heightmap.png</uri>
+              <uri>model://drone_description/worlds/mountain_heightmap.png</uri>
               <size>400.0 400.0 55.0</size>
               <pos>0 0 0</pos>
             </heightmap>
           </geometry>
+                  <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
         </collision>
         <visual name="visual">
           <geometry>
             <heightmap>
               <use_terrain_paging>false</use_terrain_paging>
               <texture>
-                <diffuse>/home/krishna/ros2_ws/src/drone_description/worlds/mountain_texture.png</diffuse>
-                <normal>/home/krishna/ros2_ws/src/drone_description/worlds/flat_normal.png</normal>
+                <diffuse>model://drone_description/worlds/mountain_texture.png</diffuse>
+                <normal>model://drone_description/worlds/flat_normal.png</normal>
                 <size>400.0</size>
               </texture>
-              <uri>/home/krishna/ros2_ws/src/drone_description/worlds/mountain_heightmap.png</uri>
+              <uri>model://drone_description/worlds/mountain_heightmap.png</uri>
               <size>400.0 400.0 55.0</size>
               <pos>0 0 0</pos>
             </heightmap>
@@ -87,29 +103,88 @@
         </visual>
       </link>
     </model>
-
-    <!-- Helipad Clearing Marker at (0,0) -->
+    <!-- Rigid Launch Pad Helipad at (0,0) -->
     <model name="launch_pad">
       <static>true</static>
-      <pose>0 0 0.02 0 0 0</pose>
+      <pose>0 0 0.020 0 0 0</pose>
       <link name="link">
+        <collision name="pad_collision">
+          <geometry><cylinder><radius>1.8</radius><length>0.04</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="pad">
-          <geometry><cylinder><radius>1.8</radius><length>0.03</length></cylinder></geometry>
+          <geometry><cylinder><radius>1.8</radius><length>0.04</length></cylinder></geometry>
           <material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.28 0.30 0.32 1</diffuse></material>
         </visual>
         <visual name="ring">
-          <pose>0 0 0.016 0 0 0</pose>
-          <geometry><cylinder><radius>1.4</radius><length>0.005</length></cylinder></geometry>
-          <material><ambient>0.85 0.65 0.1 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+          <pose>0 0 0.021 0 0 0</pose>
+          <geometry><cylinder><radius>1.4</radius><length>0.004</length></cylinder></geometry>
+          <material><ambient>0.85 0.65 0.10 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <visual name="inner">
+          <pose>0 0 0.023 0 0 0</pose>
+          <geometry><cylinder><radius>1.18</radius><length>0.003</length></cylinder></geometry>
+          <material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.28 0.30 0.32 1</diffuse></material>
+        </visual>
+        <visual name="h_left">
+          <pose>-0.45 0 0.025 0 0 0</pose>
+          <geometry><box><size>0.18 1.05 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="h_right">
+          <pose>0.45 0 0.025 0 0 0</pose>
+          <geometry><box><size>0.18 1.05 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <visual name="h_bar">
+          <pose>0 0 0.025 0 0 0</pose>
+          <geometry><box><size>0.90 0.18 0.003</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
         </visual>
       </link>
     </model>
+
 
     
     <model name="pine_0">
       <static>true</static>
       <pose>-10.98 -13.18 0.00 0 0 0.70</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.20 0 0 0</pose>
+          <geometry><cylinder><radius>0.22</radius><length>2.40</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.20 0 0 0</pose>
           <geometry><cylinder><radius>0.22</radius><length>2.40</length></cylinder></geometry>
@@ -136,6 +211,26 @@
       <static>true</static>
       <pose>19.44 -15.64 0.00 0 0 0.09</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.30 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>2.60</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.30 0 0 0</pose>
           <geometry><cylinder><radius>0.24</radius><length>2.60</length></cylinder></geometry>
@@ -162,6 +257,26 @@
       <static>true</static>
       <pose>15.21 76.17 26.29 0 0 0.62</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.04 0 0 0</pose>
+          <geometry><cylinder><radius>0.19</radius><length>2.08</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.04 0 0 0</pose>
           <geometry><cylinder><radius>0.19</radius><length>2.08</length></cylinder></geometry>
@@ -188,6 +303,26 @@
       <static>true</static>
       <pose>-48.64 -66.84 20.94 0 0 1.85</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.17 0 0 0</pose>
+          <geometry><cylinder><radius>0.21</radius><length>2.33</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.17 0 0 0</pose>
           <geometry><cylinder><radius>0.21</radius><length>2.33</length></cylinder></geometry>
@@ -214,6 +349,26 @@
       <static>true</static>
       <pose>5.41 -13.80 0.00 0 0 2.19</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.55 0 0 0</pose>
+          <geometry><cylinder><radius>0.28</radius><length>3.10</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.55 0 0 0</pose>
           <geometry><cylinder><radius>0.28</radius><length>3.10</length></cylinder></geometry>
@@ -240,6 +395,26 @@
       <static>true</static>
       <pose>-18.04 28.33 1.45 0 0 1.06</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.65 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>3.30</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.65 0 0 0</pose>
           <geometry><cylinder><radius>0.30</radius><length>3.30</length></cylinder></geometry>
@@ -266,6 +441,26 @@
       <static>true</static>
       <pose>21.86 14.41 0.00 0 0 1.90</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>3.16</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.58 0 0 0</pose>
           <geometry><cylinder><radius>0.29</radius><length>3.16</length></cylinder></geometry>
@@ -292,6 +487,26 @@
       <static>true</static>
       <pose>37.22 -99.19 21.31 0 0 3.06</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.37 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>2.75</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.37 0 0 0</pose>
           <geometry><cylinder><radius>0.25</radius><length>2.75</length></cylinder></geometry>
@@ -318,6 +533,26 @@
       <static>true</static>
       <pose>-60.38 57.76 5.96 0 0 1.94</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.57 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>3.13</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.57 0 0 0</pose>
           <geometry><cylinder><radius>0.29</radius><length>3.13</length></cylinder></geometry>
@@ -344,6 +579,26 @@
       <static>true</static>
       <pose>56.01 -66.24 24.60 0 0 0.14</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.49 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>2.97</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.49 0 0 0</pose>
           <geometry><cylinder><radius>0.27</radius><length>2.97</length></cylinder></geometry>
@@ -370,6 +625,26 @@
       <static>true</static>
       <pose>6.99 49.98 11.18 0 0 0.73</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.07 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>2.15</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.07 0 0 0</pose>
           <geometry><cylinder><radius>0.20</radius><length>2.15</length></cylinder></geometry>
@@ -396,6 +671,26 @@
       <static>true</static>
       <pose>39.48 29.06 9.37 0 0 1.15</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.44 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>2.88</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.44 0 0 0</pose>
           <geometry><cylinder><radius>0.26</radius><length>2.88</length></cylinder></geometry>
@@ -422,6 +717,26 @@
       <static>true</static>
       <pose>-27.69 29.42 2.82 0 0 2.94</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.20 0 0 0</pose>
+          <geometry><cylinder><radius>0.22</radius><length>2.39</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.20 0 0 0</pose>
           <geometry><cylinder><radius>0.22</radius><length>2.39</length></cylinder></geometry>
@@ -448,6 +763,26 @@
       <static>true</static>
       <pose>-54.24 -72.75 17.69 0 0 2.29</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.13 0 0 0</pose>
+          <geometry><cylinder><radius>0.21</radius><length>2.27</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.13 0 0 0</pose>
           <geometry><cylinder><radius>0.21</radius><length>2.27</length></cylinder></geometry>
@@ -474,6 +809,26 @@
       <static>true</static>
       <pose>32.00 52.89 18.16 0 0 2.01</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.67 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>3.35</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.67 0 0 0</pose>
           <geometry><cylinder><radius>0.31</radius><length>3.35</length></cylinder></geometry>
@@ -500,6 +855,26 @@
       <static>true</static>
       <pose>-93.91 -35.12 0.99 0 0 2.44</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>3.15</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.58 0 0 0</pose>
           <geometry><cylinder><radius>0.29</radius><length>3.15</length></cylinder></geometry>
@@ -526,6 +901,26 @@
       <static>true</static>
       <pose>2.37 17.89 0.00 0 0 0.84</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.23 0 0 0</pose>
+          <geometry><cylinder><radius>0.23</radius><length>2.46</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.23 0 0 0</pose>
           <geometry><cylinder><radius>0.23</radius><length>2.46</length></cylinder></geometry>
@@ -552,6 +947,26 @@
       <static>true</static>
       <pose>38.26 -37.61 12.77 0 0 1.24</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.45 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>2.91</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.45 0 0 0</pose>
           <geometry><cylinder><radius>0.27</radius><length>2.91</length></cylinder></geometry>
@@ -578,6 +993,26 @@
       <static>true</static>
       <pose>61.71 -36.73 26.04 0 0 0.77</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.19 0 0 0</pose>
+          <geometry><cylinder><radius>0.22</radius><length>2.39</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.19 0 0 0</pose>
           <geometry><cylinder><radius>0.22</radius><length>2.39</length></cylinder></geometry>
@@ -604,6 +1039,26 @@
       <static>true</static>
       <pose>-43.65 -17.72 3.45 0 0 2.82</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.41 0 0 0</pose>
+          <geometry><cylinder><radius>0.26</radius><length>2.81</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.41 0 0 0</pose>
           <geometry><cylinder><radius>0.26</radius><length>2.81</length></cylinder></geometry>
@@ -630,6 +1085,26 @@
       <static>true</static>
       <pose>-33.59 24.60 2.15 0 0 1.60</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.68 0 0 0</pose>
+          <geometry><cylinder><radius>0.31</radius><length>3.36</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.68 0 0 0</pose>
           <geometry><cylinder><radius>0.31</radius><length>3.36</length></cylinder></geometry>
@@ -656,6 +1131,26 @@
       <static>true</static>
       <pose>16.77 10.78 0.00 0 0 1.97</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.09 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>2.18</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.09 0 0 0</pose>
           <geometry><cylinder><radius>0.20</radius><length>2.18</length></cylinder></geometry>
@@ -682,6 +1177,26 @@
       <static>true</static>
       <pose>17.56 -64.86 17.44 0 0 1.20</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.06 0 0 0</pose>
+          <geometry><cylinder><radius>0.19</radius><length>2.12</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.06 0 0 0</pose>
           <geometry><cylinder><radius>0.19</radius><length>2.12</length></cylinder></geometry>
@@ -708,6 +1223,26 @@
       <static>true</static>
       <pose>80.64 -1.97 23.74 0 0 2.70</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.66 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>3.32</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.66 0 0 0</pose>
           <geometry><cylinder><radius>0.30</radius><length>3.32</length></cylinder></geometry>
@@ -734,6 +1269,26 @@
       <static>true</static>
       <pose>104.54 7.55 28.47 0 0 1.69</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.47 0 0 0</pose>
+          <geometry><cylinder><radius>0.27</radius><length>2.94</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.47 0 0 0</pose>
           <geometry><cylinder><radius>0.27</radius><length>2.94</length></cylinder></geometry>
@@ -760,6 +1315,26 @@
       <static>true</static>
       <pose>-10.00 94.23 24.56 0 0 1.37</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.09 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>2.19</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.09 0 0 0</pose>
           <geometry><cylinder><radius>0.20</radius><length>2.19</length></cylinder></geometry>
@@ -786,6 +1361,26 @@
       <static>true</static>
       <pose>-128.55 38.47 17.30 0 0 0.83</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.60 0 0 0</pose>
+          <geometry><cylinder><radius>0.29</radius><length>3.20</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.60 0 0 0</pose>
           <geometry><cylinder><radius>0.29</radius><length>3.20</length></cylinder></geometry>
@@ -812,6 +1407,26 @@
       <static>true</static>
       <pose>-36.51 -0.13 0.85 0 0 2.73</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 1.62 0 0 0</pose>
+          <geometry><cylinder><radius>0.30</radius><length>3.24</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 1.62 0 0 0</pose>
           <geometry><cylinder><radius>0.30</radius><length>3.24</length></cylinder></geometry>
@@ -838,6 +1453,26 @@
       <static>true</static>
       <pose>-24.71 -20.17 0.17 0 0 1.69</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.30 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>6.60</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 3.30 0 0 0</pose>
           <geometry><cylinder><radius>0.24</radius><length>6.60</length></cylinder></geometry>
@@ -859,6 +1494,26 @@
       <static>true</static>
       <pose>12.73 -70.01 21.40 0 0 1.02</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.25 0 0 0</pose>
+          <geometry><cylinder><radius>0.16</radius><length>4.50</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 2.25 0 0 0</pose>
           <geometry><cylinder><radius>0.16</radius><length>4.50</length></cylinder></geometry>
@@ -880,6 +1535,26 @@
       <static>true</static>
       <pose>-7.79 20.60 0.00 0 0 2.97</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.46 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>6.91</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 3.46 0 0 0</pose>
           <geometry><cylinder><radius>0.25</radius><length>6.91</length></cylinder></geometry>
@@ -901,6 +1576,26 @@
       <static>true</static>
       <pose>57.14 34.11 19.49 0 0 2.39</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.35 0 0 0</pose>
+          <geometry><cylinder><radius>0.17</radius><length>4.69</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 2.35 0 0 0</pose>
           <geometry><cylinder><radius>0.17</radius><length>4.69</length></cylinder></geometry>
@@ -922,6 +1617,26 @@
       <static>true</static>
       <pose>2.92 -29.21 0.00 0 0 1.73</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.90 0 0 0</pose>
+          <geometry><cylinder><radius>0.21</radius><length>5.81</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 2.90 0 0 0</pose>
           <geometry><cylinder><radius>0.21</radius><length>5.81</length></cylinder></geometry>
@@ -943,6 +1658,26 @@
       <static>true</static>
       <pose>-10.08 106.26 23.57 0 0 0.67</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.83 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>5.66</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 2.83 0 0 0</pose>
           <geometry><cylinder><radius>0.20</radius><length>5.66</length></cylinder></geometry>
@@ -964,6 +1699,26 @@
       <static>true</static>
       <pose>-89.13 -22.46 3.86 0 0 0.98</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.53 0 0 0</pose>
+          <geometry><cylinder><radius>0.18</radius><length>5.05</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 2.53 0 0 0</pose>
           <geometry><cylinder><radius>0.18</radius><length>5.05</length></cylinder></geometry>
@@ -985,6 +1740,26 @@
       <static>true</static>
       <pose>-64.61 26.48 2.01 0 0 0.71</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.42 0 0 0</pose>
+          <geometry><cylinder><radius>0.17</radius><length>4.83</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 2.42 0 0 0</pose>
           <geometry><cylinder><radius>0.17</radius><length>4.83</length></cylinder></geometry>
@@ -1006,6 +1781,26 @@
       <static>true</static>
       <pose>-40.57 65.66 19.45 0 0 0.69</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.57 0 0 0</pose>
+          <geometry><cylinder><radius>0.18</radius><length>5.13</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 2.57 0 0 0</pose>
           <geometry><cylinder><radius>0.18</radius><length>5.13</length></cylinder></geometry>
@@ -1027,6 +1822,26 @@
       <static>true</static>
       <pose>14.85 -18.04 0.00 0 0 2.10</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.58 0 0 0</pose>
+          <geometry><cylinder><radius>0.19</radius><length>5.15</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 2.58 0 0 0</pose>
           <geometry><cylinder><radius>0.19</radius><length>5.15</length></cylinder></geometry>
@@ -1048,6 +1863,26 @@
       <static>true</static>
       <pose>6.63 29.01 0.46 0 0 1.79</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.54 0 0 0</pose>
+          <geometry><cylinder><radius>0.25</radius><length>7.07</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 3.54 0 0 0</pose>
           <geometry><cylinder><radius>0.25</radius><length>7.07</length></cylinder></geometry>
@@ -1069,6 +1904,26 @@
       <static>true</static>
       <pose>-96.17 16.68 6.61 0 0 0.60</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 3.36 0 0 0</pose>
+          <geometry><cylinder><radius>0.24</radius><length>6.72</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 3.36 0 0 0</pose>
           <geometry><cylinder><radius>0.24</radius><length>6.72</length></cylinder></geometry>
@@ -1090,6 +1945,26 @@
       <static>true</static>
       <pose>49.89 34.80 16.40 0 0 1.47</pose>
       <link name="link">
+        <collision name="trunk_collision">
+          <pose>0 0 2.83 0 0 0</pose>
+          <geometry><cylinder><radius>0.20</radius><length>5.66</length></cylinder></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.9</mu>
+                <mu2>0.9</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>100000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
         <visual name="trunk">
           <pose>0 0 2.83 0 0 0</pose>
           <geometry><cylinder><radius>0.20</radius><length>5.66</length></cylinder></geometry>

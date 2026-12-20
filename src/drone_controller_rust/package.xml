@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>drone_controller_rust</name>
+  <version>1.0.0</version>
+  <description>Lightweight Rust rclrs 50 Hz PID flight controller for ROS 2 Lyrical Luth with dedicated control thread and lock-free atomics</description>
+  <maintainer email="joshikrishna1310@gmail.com">Krishsolders</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+
+  <export>
+    <build_type>ament_cargo</build_type>
+  </export>
+</package>

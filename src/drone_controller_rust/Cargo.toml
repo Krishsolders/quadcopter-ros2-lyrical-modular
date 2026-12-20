@@ -1,0 +1,13 @@
+[package]
+name = "drone_controller_rust"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[[bin]]
+name = "pid_controller_rust"
+path = "src/main.rs"
+
+[dependencies]
+rclrs = "0.8.0"
+rosidl_runtime_rs = "0.7.0"
