@@ -62,8 +62,8 @@ flowchart LR
 
 | Branch / Tag | Purpose |
 | :--- | :--- |
-| `main` *(default)* · [`v2.0.0`](https://github.com/Krishsolders/quadcopter-ros2-lyrical-modular/releases/tag/v2.0.0) | **Stable modular architecture** — 4 packages, 4 rigid worlds, Py/C++20/Rust controllers, GUI/EGL fixes |
-| `backup/working-monolith-v1` · [`v1.0.0`](https://github.com/Krishsolders/quadcopter-ros2-lyrical-modular/releases/tag/v1.0.0) | Untouched original monolithic baseline (`flight_dashboard.py`) preserved for reference |
+| `main` *(default)* · [`v1.0.0`](https://github.com/Krishsolders/quadcopter-ros2-lyrical-modular/releases/tag/v1.0.0) | **Stable modular architecture** — 4 packages, 4 rigid worlds, Py/C++20/Rust controllers, GUI/EGL fixes |
+| `backup/working-monolith-v1` · [`v0.1.0`](https://github.com/Krishsolders/quadcopter-ros2-lyrical-modular/releases/tag/v0.1.0) | Untouched original monolithic baseline (`flight_dashboard.py`) preserved for reference |
 
 ---
 

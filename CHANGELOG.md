@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## [v2.0.0] — Stable Modular Release (`main`)
+## [v1.0.0] — Stable Modular Release (`main`)
 
 ### Added
 - **Modular 4-package ROS 2 architecture** so each package builds independently via `colcon build --packages-select <pkg>`:
@@ -22,11 +22,11 @@ All notable changes to this project are documented in this file.
 - Caught `ExternalShutdownException` cleanly in `pid_controller_py`.
 
 ### Changed
-- Cleaned redundant legacy artifacts (`backup/`, `export.log`, empty `drone_teleop.py`, and machine-specific `meshes/meshes` symlink) from `main`; the untouched original baseline remains preserved on branch `backup/working-monolith-v1` and tag `v1.0.0`.
+- Cleaned redundant legacy artifacts (`backup/`, `export.log`, empty `drone_teleop.py`, and machine-specific `meshes/meshes` symlink) from `main`; the untouched original baseline remains preserved on branch `backup/working-monolith-v1` and tag `v0.1.0`.
 - Updated `CMakeLists.txt` for ROS 2 Lyrical Luth (removed deprecated `ament_target_dependencies` in `drone_controller_cpp`).
 
 ---
 
-## [v1.0.0] — Original Monolith Baseline (`backup/working-monolith-v1`)
+## [v0.1.0] — Original Monolith Baseline (`backup/working-monolith-v1`)
 - Single-package `drone_description` combining Gazebo launch, `ros_gz_bridge`, PyQt5 UI, and PID control inside `flight_dashboard.py`.
 - Procedural `mountain_world.sdf` baseline preserved intact for reference.
