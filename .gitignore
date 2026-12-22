@@ -9,8 +9,12 @@ __pycache__/
 *$py.class
 *.egg-info/
 
-# Rust
+# Rust / colcon-ros-cargo local patch config
 target/
+.cargo/
+
+# Logs
+*.log
 
 # IDE / OS
 .vscode/
